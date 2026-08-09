@@ -127,24 +127,12 @@ destroy_nftset() {
 }
 
 gen_nft_tables() {
-	if ! nft list table "$NFTABLE_NAME" >/dev/null 2>&1; then
-		nft -f - <<-EOF
-		table $NFTABLE_NAME {
-			chain dstnat {
-				type nat hook prerouting priority dstnat - 1; policy accept;
-			}
-			chain mangle_prerouting {
-				type filter hook prerouting priority mangle - 1; policy accept;
-			}
-			chain mangle_output {
-				type route hook output priority mangle - 1; policy accept;
-			}
-			chain nat_output {
-				type nat hook output priority -1; policy accept;
-			}
-		}
-		EOF
-	fi
+	nft add table $NFTABLE_NAME 2>/dev/null
+	nft add chain $NFTABLE_NAME dstnat '{ type nat hook prerouting priority dstnat - 1 ; policy accept ; }' 2>/dev/null
+	nft add chain $NFTABLE_NAME PSW2_DNS 2>/dev/null
+	nft add chain $NFTABLE_NAME mangle_prerouting '{ type filter hook prerouting priority mangle - 1 ; policy accept ; }' 2>/dev/null
+	nft add chain $NFTABLE_NAME mangle_output '{ type route hook output priority mangle - 1 ; policy accept ; }' 2>/dev/null
+	nft add chain $NFTABLE_NAME nat_output '{ type nat hook output priority -1 ; policy accept ; }' 2>/dev/null
 }
 
 insert_nftset() {
